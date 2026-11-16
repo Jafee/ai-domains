@@ -26,9 +26,9 @@
     "youmind": "youmind.ai\nyoumind.com\nyoumind.site\n"
   },
   "root": "category-ai-!cn",
-  "snapshot_date": "2026-11-08",
+  "snapshot_date": "2026-11-16",
   "upstream": "https://github.com/v2fly/domain-list-community",
-  "upstream_commit": "e8d7a10a15bf662c927a40a3aa680bae86379608",
-  "upstream_commit_date": "2026-11-08T01:10:03Z",
+  "upstream_commit": "41504eae2a11f305fe88cfc605cf6c105a80bf5a",
+  "upstream_commit_date": "2026-11-16T04:37:58Z",
   "upstream_ref": "master"
 }

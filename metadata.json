@@ -1,5 +1,5 @@
 {
-  "blocklist_sha256": "7a12921a1f6a169f44b7d64d2a5d94de22a1b187b6a6438afa8e6c0607ba36c3",
+  "blocklist_sha256": "3df42d856382befa22c0f27bfc66cee2b9297792c2d2dfaacf59a29e46a34fe1",
   "domain_rule_count": 217,
   "expanded_entry_count": 218,
   "local_rule_count": 1,
@@ -37,6 +37,6 @@
     "youmind": "8c5290267a6337eac913289072e61903e4145db16ce178cb88f303760b37af73"
   },
   "total_rule_count": 219,
-  "upstream_commit": "e8d7a10a15bf662c927a40a3aa680bae86379608",
-  "upstream_commit_date": "2026-11-08T01:10:03Z"
+  "upstream_commit": "41504eae2a11f305fe88cfc605cf6c105a80bf5a",
+  "upstream_commit_date": "2026-11-16T04:37:58Z"
 }
