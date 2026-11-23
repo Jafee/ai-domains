@@ -9,7 +9,7 @@
     "comfy-ui-launcher": "oystermercury.top\n",
     "cursor": "cursor-cdn.com\ncursor.com\ncursor.sh\ncursorapi.com\ncursorvm.com\n",
     "dola": "cici.com @!cn\nciciai.com @!cn\nciciaicdn.com @!cn\ndola.com @!cn\n",
-    "elevenlabs": "elevenlabs.com\nelevenlabs.io\n",
+    "elevenlabs": "elevenlabs.com\nelevenlabs.io\nelevenlabsusercontent.com\n",
     "envato": "envato-static.com\nenvato.com\nenvatousercontent.com\nthemeforest.net\n",
     "github-copilot": "githubcopilot.com\nfull:copilot-proxy.githubusercontent.com\nfull:copilot-workspace.githubnext.com\nfull:production-copilot-host-westus.webpubsub.azure.com\nfull:copilotprodattachments.blob.core.windows.net\nfull:copilot-telemetry-service.githubusercontent.com @telemetry\nfull:copilot-telemetry.githubusercontent.com @telemetry\n",
     "google-deepmind": "deepmind.com\ndeepmind.google\ngeller-pa.googleapis.com\ngenerativelanguage.googleapis.com\nproactivebackend-pa.googleapis.com\nrobinfrontend-pa.googleapis.com\nfull:ai.google.dev\nfull:alkalicore-pa.clients6.google.com\nfull:alkalimakersuite-pa.clients6.google.com\nfull:webchannel-alkalimakersuite-pa.clients6.google.com\ngenerativeai.google\nmakersuite.google.com\nai.studio\naistudio.google.com\nbard.google.com\ngemini.google\ngemini.google.com\ngemini.gstatic.com\nfull:geminiweb-pa.clients.google.com\nfull:geminiweb-pa.clients6.google.com\nfull:appsgenaiserver-pa.clients.google.com\nfull:appsgenaiserver-pa.clients6.google.com\nfull:appsgenaiserver-pa.googleapis.com\nfull:cloudaicompanion.googleapis.com\nfull:cloudcode-pa.googleapis.com\nfull:daily-cloudcode-pa.googleapis.com\nfull:notebooklm-pa.googleapis.com\nfull:notebooklm.googleapis.com\nlabstailwind.pa.googleapis.com\nnotebook.google\nnotebook.google.com\nnotebooklm.google\nnotebooklm.google.com\njules.google\njules.google.com\nlabs.google\nlabs.google.com\nflow.google\nflow.google.com\naisandbox-pa.googleapis.com\naicode.googleapis.com\naida.googleapis.com\nopal.google\nopal.google.com\nfull:antigravity-pa.googleapis.com\nfull:antigravity.googleapis.com\nantigravity.google\nantigravity-unleash.goog\nstitch.withgoogle.com\n",
@@ -26,9 +26,9 @@
     "youmind": "youmind.ai\nyoumind.com\nyoumind.site\n"
   },
   "root": "category-ai-!cn",
-  "snapshot_date": "2026-11-16",
+  "snapshot_date": "2026-11-22",
   "upstream": "https://github.com/v2fly/domain-list-community",
-  "upstream_commit": "41504eae2a11f305fe88cfc605cf6c105a80bf5a",
-  "upstream_commit_date": "2026-11-16T04:37:58Z",
+  "upstream_commit": "810aa5258c883f5a2a6fd43cf058d01db0f06be5",
+  "upstream_commit_date": "2026-11-22T06:29:27Z",
   "upstream_ref": "master"
 }

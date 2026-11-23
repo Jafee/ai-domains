@@ -1,9 +1,9 @@
 ! Title: ai-domains - AI outside mainland China
 ! Description: Expanded v2fly category-ai-!cn; listed hosts and all subdomains.
 ! Source: https://github.com/v2fly/domain-list-community/blob/master/data/category-ai-!cn
-! Source revision: 41504eae2a11f305fe88cfc605cf6c105a80bf5a
-! Source date: 2026-11-16T04:37:58Z
-! Rules: 219 (217 domain + 2 regex)
+! Source revision: 810aa5258c883f5a2a6fd43cf058d01db0f06be5
+! Source date: 2026-11-22T06:29:27Z
+! Rules: 220 (218 domain + 2 regex)
 ! Updates: weekly via GitHub Actions
 ! Full-host rules intentionally include subdomains.
 ! Local additions: 1 rules from local-rules.txt
@@ -103,6 +103,7 @@
 ||duck.ai^
 ||elevenlabs.com^
 ||elevenlabs.io^
+||elevenlabsusercontent.com^
 ||envato-static.com^
 ||envato.com^
 ||envatousercontent.com^
