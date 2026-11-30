@@ -1,9 +1,9 @@
 ! Title: ai-domains - AI outside mainland China
 ! Description: Expanded v2fly category-ai-!cn; listed hosts and all subdomains.
 ! Source: https://github.com/v2fly/domain-list-community/blob/master/data/category-ai-!cn
-! Source revision: 810aa5258c883f5a2a6fd43cf058d01db0f06be5
-! Source date: 2026-11-22T06:29:27Z
-! Rules: 220 (218 domain + 2 regex)
+! Source revision: 5f39b26c07d316fe9fcb7cda29a62b3f86c16273
+! Source date: 2026-11-30T01:36:53Z
+! Rules: 221 (219 domain + 2 regex)
 ! Updates: weekly via GitHub Actions
 ! Full-host rules intentionally include subdomains.
 ! Local additions: 1 rules from local-rules.txt
@@ -116,6 +116,7 @@
 ||gemini.gstatic.com^
 ||geminiweb-pa.clients.google.com^
 ||geminiweb-pa.clients6.google.com^
+||gemma.ai^
 ||generativeai.google^
 ||generativelanguage.googleapis.com^
 ||githubcopilot.com^

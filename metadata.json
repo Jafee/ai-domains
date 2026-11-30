@@ -1,12 +1,12 @@
 {
-  "blocklist_sha256": "d1bada463a1b147e87b13fa6b600959e460b6556224acbf86b04ec7b204a3542",
-  "domain_rule_count": 218,
-  "expanded_entry_count": 219,
+  "blocklist_sha256": "ce11f0b36c38fde711a90da0936cc23c37bc83b8ad48299273db06409ea9299f",
+  "domain_rule_count": 219,
+  "expanded_entry_count": 220,
   "local_rule_count": 1,
   "regex_rule_count": 2,
   "root": "category-ai-!cn",
   "source_entry_types": {
-    "domain": 181,
+    "domain": 182,
     "full": 37,
     "regexp": 1
   },
@@ -23,7 +23,7 @@
     "elevenlabs": "88f3412837a17af32533013ab039b988a6c26a519d73846f728b84a19e26487f",
     "envato": "07df2d1f56a06149222183b025dcdb2ef4db3eb49ea0a6d1ba864cbd260f6f3b",
     "github-copilot": "ad66084117755623b73f8cd3be07c37c57b4e09bf3eac8f2ad761c56c0ce7528",
-    "google-deepmind": "85bcca087613bf412b9b311064798cdc7e22707abf7dc6c0bb073b8a72ba7405",
+    "google-deepmind": "093f19320e07cac983edf91ab77627306b118d1f3b8675db1889e9270aef32d2",
     "groq": "d779541783d4c835ad341a13ae3c3a008bfa3e535b46f79518b92bdef17588bb",
     "huggingface": "67f5861b31232701f884efd38d9436dd89183fccbd01d6f10d791b9ef6fbf4b8",
     "jetbrains-ai": "b1bb655fc82a45311745ef0513dc6889f76cb4bfc0cd9cd563788b5e502b6a53",
@@ -36,7 +36,7 @@
     "xai": "4c95fc6465d5f135f5d27935e9b44f6fcc82cfaa0eb6bb4e3232c44c5c581628",
     "youmind": "8c5290267a6337eac913289072e61903e4145db16ce178cb88f303760b37af73"
   },
-  "total_rule_count": 220,
-  "upstream_commit": "810aa5258c883f5a2a6fd43cf058d01db0f06be5",
-  "upstream_commit_date": "2026-11-22T06:29:27Z"
+  "total_rule_count": 221,
+  "upstream_commit": "5f39b26c07d316fe9fcb7cda29a62b3f86c16273",
+  "upstream_commit_date": "2026-11-30T01:36:53Z"
 }
