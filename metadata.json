@@ -1,20 +1,20 @@
 {
-  "blocklist_sha256": "ce11f0b36c38fde711a90da0936cc23c37bc83b8ad48299273db06409ea9299f",
-  "domain_rule_count": 219,
-  "expanded_entry_count": 220,
+  "blocklist_sha256": "3053adb4bc16f82afd290cdbd8936eee0047dc0c13316a425d682bacbed78d97",
+  "domain_rule_count": 227,
+  "expanded_entry_count": 228,
   "local_rule_count": 1,
   "regex_rule_count": 2,
   "root": "category-ai-!cn",
   "source_entry_types": {
-    "domain": 182,
-    "full": 37,
+    "domain": 188,
+    "full": 39,
     "regexp": 1
   },
-  "source_file_count": 23,
+  "source_file_count": 24,
   "source_sha256": {
     "anthropic": "001f4716123dcc638fec2dd4461b3f28e32cd595adc6cfae08d26e3d7ebff852",
     "bytedance-ai-!cn": "80d8de4aea01467717758e0616799c22334f95f8a14e585d18f83e9351a90b95",
-    "category-ai-!cn": "a8df529a11506cc057a77d2c7d09a5bc5a1c116993b78905440713f0195ac08e",
+    "category-ai-!cn": "bdd4c1ff8c6892cb2a1e83a49dc2fecf3135c7a595eddf70464aff731a9dd317",
     "cerebras": "713ea33f6828bb2ac34db413204ea4ddb5d8740aef64e521f46f55fbc99d771d",
     "comfy": "11d562b3473ef780ea2861e059c143bacd327738127aa5611a07665bf59930b1",
     "comfy-ui-launcher": "0ef0695fa9afb015d86d069c45f52c3cdd4954fcbf6b3b24c479c85c16295d64",
@@ -29,14 +29,15 @@
     "jetbrains-ai": "b1bb655fc82a45311745ef0513dc6889f76cb4bfc0cd9cd563788b5e502b6a53",
     "liveperson": "2e146391a816f4497b0a987f2d7edfb0e7e0e11ae450e47a4c0779a0868d7e22",
     "manus": "3fa777650b51936dd5f36c7f4763a025f2ed46570fbb4adc63e48eaaa14d1de5",
-    "openai": "23c39dcce8f1189411f94508eb6e4545aeafece807c28b149cb87d6eabe46ae4",
+    "meta-ai": "510ba452b9ecd2d13ab47e59ee0117b529d46cc833b327bb55bb3aa85e50be51",
+    "openai": "1669f3c06cc5cfd76a4e60c2f67a466980bcbca7c06ba6119f5828a677b388b6",
     "perplexity": "0c9d190a243e1fbd6b4739db086ec30af34a72a845dd36203b8befcab8a44601",
     "poe": "e689a8d337b64bcf760e5d8dfe03e3d29d8558063db93acba2d1d6eb9c11003a",
     "windsurf": "d6d082e40d180efbabde3b1a5bd8fe1bdc804f1a11b79d2128fe41e0b4dc4e16",
     "xai": "4c95fc6465d5f135f5d27935e9b44f6fcc82cfaa0eb6bb4e3232c44c5c581628",
     "youmind": "8c5290267a6337eac913289072e61903e4145db16ce178cb88f303760b37af73"
   },
-  "total_rule_count": 221,
-  "upstream_commit": "5f39b26c07d316fe9fcb7cda29a62b3f86c16273",
-  "upstream_commit_date": "2026-11-30T01:36:53Z"
+  "total_rule_count": 229,
+  "upstream_commit": "3b638b55da25c985a89e9e00fe124030dea87eab",
+  "upstream_commit_date": "2026-12-05T03:27:27Z"
 }
