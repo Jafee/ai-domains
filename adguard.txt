@@ -1,9 +1,9 @@
 ! Title: ai-domains - AI outside mainland China
 ! Description: Expanded v2fly category-ai-!cn; listed hosts and all subdomains.
 ! Source: https://github.com/v2fly/domain-list-community/blob/master/data/category-ai-!cn
-! Source revision: de0da556efcedcde5a4f8e8499207418de689981
-! Source date: 2026-12-14T12:29:04Z
-! Rules: 240 (238 domain + 2 regex)
+! Source revision: 091604b5a3d20aa5793bbb8fc92033f9c9f59208
+! Source date: 2026-12-20T10:48:23Z
+! Rules: 252 (250 domain + 2 regex)
 ! Updates: weekly via GitHub Actions
 ! Full-host rules intentionally include subdomains.
 ! Local additions: 1 rules from local-rules.txt
@@ -40,6 +40,7 @@
 ||arena.ai^
 ||artificialanalysis.ai^
 ||bard.google.com^
+||bolt.new^
 ||browser-intake-datadoghq.com^
 ||cerebras.ai^
 ||chat.com^
@@ -148,6 +149,7 @@
 ||jules.google.com^
 ||kimi.ai^
 ||kiro.dev^
+||kling.ai^
 ||labs.google^
 ||labs.google.com^
 ||labstailwind.pa.googleapis.com^
@@ -155,6 +157,9 @@
 ||liveperson.net^
 ||llama.com^
 ||lmstudio.ai^
+||lovable.app^
+||lovable.dev^
+||lovableproject.com^
 ||lovart.ai^
 ||lpsnmedia.net^
 ||magnific.com^
@@ -200,6 +205,7 @@
 ||openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net^
 ||openaicom.imgix.net^
 ||openaicomproductionae4b.blob.core.windows.net^
+||openaifoundation.org^
 ||openaimerge.com^
 ||openart.ai^
 ||openclaw.ai^
@@ -229,7 +235,10 @@
 ||sora.com^
 ||spicywriter.com^
 ||stitch.withgoogle.com^
+||suno.ai^
+||suno.com^
 ||syntx.ai^
+||tabbit.ai^
 ||talkai.info^
 ||tapnow.ai^
 ||themeforest.net^
@@ -237,6 +246,9 @@
 ||tripo3d.ai^
 ||turn.livekit.cloud^
 ||typesafe.ai^
+||undetectable.ai^
+||v0.app^
+||v0.dev^
 ||vibes.ai^
 ||webchannel-alkalimakersuite-pa.clients.google.com^
 ||webchannel-alkalimakersuite-pa.clients6.google.com^
