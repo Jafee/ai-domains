@@ -52,7 +52,9 @@ https://raw.githubusercontent.com/Jafee/ai-domains/main/singbox.json
 
 `local-rules.txt` 用来补充上游分类尚未收录、但需要屏蔽的具体主机，例如 `aws-external-anthropic.<区域>.api.aws` (Anthropic 在 AWS 上的 API 入口)。语法与上游 v2fly 数据文件相同：每行一条 `domain:`、`full:`、`regexp:`、`keyword:` 或裸域名，`#` 之后为注释；不支持 `include:`、`@属性` 和 `&分类`，出现即更新失败。
 
-本地规则按上表转换，与上游规则合并去重后写入 `adguard.txt`，数量记在头部的 `! Local additions:` 和 `metadata.json` 的 `local_rule_count`；`sources.json` 只保存上游数据。文件缺失时更新失败并保留旧版本。修改后运行 `python3 scripts/update.py --snapshot sources.json` 重新生成并一起提交，否则 CI 的 `--check` 会失败。
+本地规则与上游规则合并去重后同步写入 `adguard.txt` 和 `singbox.json`。本地规则数量记在 `adguard.txt` 头部的 `! Local additions:` 和 `metadata.json` 的 `local_rule_count` 中。`sources.json` 只保存上游数据。文件缺失时更新失败并保留旧版本。修改后运行 `python3 scripts/update.py --snapshot sources.json` 重新生成并一起提交，否则 CI 的 `--check` 会失败。
+
+Claude 补充域名取自 [Net.Coffee 的域名列表](https://ip.net.coffee/claude/site.html)，包括身份核验表中的三个域名。只补充具体域名，沿用本仓库的子域名匹配规则，不引入关键词、IP 段、ASN 或 NTP 分类。Google 地图、Persona、Sentry、Intercom 等服务由多个应用共用，其他应用访问这些域名时也会命中两份订阅。
 
 ## 本地生成和验证
 

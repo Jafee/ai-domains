@@ -278,11 +278,20 @@ class SingBoxTests(unittest.TestCase):
     def test_network_refresh_rejects_abnormal_drop_before_writing(self):
         with tempfile.TemporaryDirectory() as d:
             dest = Path(d)
-            original = update.build_artifacts(snapshot({update.ROOT_LIST: "\n".join(f"x{i}.example" for i in range(10))}))
+            # Keep the simulated 10 -> 8 drop independent of the real local rules.
+            local = dest / "local-rules.txt"
+            local.write_text("")
+            domains = [f"x{i}.example" for i in range(10)]
+            original = update.build_artifacts(snapshot({update.ROOT_LIST: "\n".join(domains)}))
             update.write_artifacts(dest, original)
-            small = snapshot({update.ROOT_LIST: "only.example"})
-            with patch.object(update, "latest_snapshot", return_value=small), contextlib.redirect_stderr(io.StringIO()):
+            small = snapshot({update.ROOT_LIST: "\n".join(domains[:8])})
+            with (
+                patch.object(update, "LOCAL_RULES", local),
+                patch.object(update, "latest_snapshot", return_value=small),
+                contextlib.redirect_stderr(io.StringIO()) as errors,
+            ):
                 self.assertEqual(update.main(["--output-dir", d]), 1)
+            self.assertIn("Rule count fell by at least 20% (10 -> 8)", errors.getvalue())
             self.assertEqual({name: (dest / name).read_text() for name in original}, original)
 
     def test_check_rejects_changed_singbox_file(self):
@@ -297,6 +306,26 @@ class SingBoxTests(unittest.TestCase):
 
 
 class CurrentSnapshotTests(unittest.TestCase):
+    def test_claude_domains_in_both_subscriptions(self):
+        # Net.Coffee's KYC table also lists three domains absent from its JSON sample.
+        required = {
+            "anthropic.com", "claude.ai", "claude.com", "clau.de",
+            "claudemcpclient.com", "claudemcpcontent.com", "claudeusercontent.com",
+            "servd-anthropic-website.b-cdn.net", "anthropic.com.cdn.cloudflare.net",
+            "anthropic.auth0.com", "anthropic-com.ghost.io",
+            "maps.googleapis.com", "withpersona.com", "frompersona.com",
+            "sentry.io", "statsigapi.net", "browser-intake-us5-datadoghq.com",
+            "intercom.io", "intercomcdn.com", "cdn.usefathom.com",
+        }
+        source = json.loads((update.REPO_ROOT / "sources.json").read_text())
+        output = update.build_artifacts(source, update.LOCAL_RULES.read_text(encoding="utf-8"))
+        adguard = {rule[2:-1] for rule in rules(output) if rule.startswith("||")}
+        groups = json.loads(output["singbox.json"])["rules"]
+        suffixes = {name for group in groups for name in group.get("domain_suffix", [])}
+        self.assertEqual(required - adguard, set())
+        self.assertEqual(required - suffixes, set())
+        self.assertEqual({name + "." for name in required} - suffixes, set())
+
     def test_current_snapshot_has_complete_domain_and_regex_coverage(self):
         source = json.loads((update.REPO_ROOT / "sources.json").read_text())
         local = update.LOCAL_RULES.read_text(encoding="utf-8")

@@ -1,8 +1,8 @@
 {
-  "blocklist_sha256": "daae1389a3cceeda457b50d46fdb9f698c406fdb63d2f35692c0853f878bcc12",
-  "domain_rule_count": 250,
+  "blocklist_sha256": "ed5ff7aea988228947bb93f014e79dc9341c00e7c623b3c66a04c8a95e512aaa",
+  "domain_rule_count": 262,
   "expanded_entry_count": 251,
-  "local_rule_count": 1,
+  "local_rule_count": 13,
   "regex_rule_count": 2,
   "root": "category-ai-!cn",
   "source_entry_types": {
@@ -37,7 +37,7 @@
     "xai": "4c95fc6465d5f135f5d27935e9b44f6fcc82cfaa0eb6bb4e3232c44c5c581628",
     "youmind": "8c5290267a6337eac913289072e61903e4145db16ce178cb88f303760b37af73"
   },
-  "total_rule_count": 252,
+  "total_rule_count": 264,
   "upstream_commit": "091604b5a3d20aa5793bbb8fc92033f9c9f59208",
   "upstream_commit_date": "2026-12-20T10:48:23Z"
 }
