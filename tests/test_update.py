@@ -257,7 +257,7 @@ class SingBoxTests(unittest.TestCase):
     def test_only_public_matching_fields_and_no_duplicates(self):
         data = snapshot({update.ROOT_LIST: "full:Api.Example.org\napi.example.org\nkeyword:box.key\n"})
         out = update.build_artifacts(data, "local.example\n")
-        self.assertEqual(json.loads(out["singbox.json"]), {
+        self.assertEqual(json.loads(out["rule.json"]), {
             "version": 3,
             "rules": [{"domain_suffix": ["api.example.org", "local.example"]},
                       {"domain_regex": [r"box\.key"]},
@@ -267,7 +267,7 @@ class SingBoxTests(unittest.TestCase):
     def test_alternation_escaped_dollars_and_label_boundaries(self):
         raw = r"^first\.example$|^second[0-9]+\.example$|^price\$$|^[a$]foo$"
         out = update.build_artifacts(snapshot({update.ROOT_LIST: "regexp:" + raw}))
-        ruleset = json.loads(out["singbox.json"])["rules"]
+        ruleset = json.loads(out["rule.json"])["rules"]
         self.assertEqual(len(ruleset), 1)
         pattern, = ruleset[0]["domain_regex"]
         for host in ("first.example", "s.first.example.", "second2.example.", "price$.", "afoo."):
@@ -278,25 +278,55 @@ class SingBoxTests(unittest.TestCase):
     def test_network_refresh_rejects_abnormal_drop_before_writing(self):
         with tempfile.TemporaryDirectory() as d:
             dest = Path(d)
-            original = update.build_artifacts(snapshot({update.ROOT_LIST: "\n".join(f"x{i}.example" for i in range(10))}))
+            # Keep the simulated 10 -> 8 drop independent of the real local rules.
+            local = dest / "local-rules.txt"
+            local.write_text("")
+            domains = [f"x{i}.example" for i in range(10)]
+            original = update.build_artifacts(snapshot({update.ROOT_LIST: "\n".join(domains)}))
             update.write_artifacts(dest, original)
-            small = snapshot({update.ROOT_LIST: "only.example"})
-            with patch.object(update, "latest_snapshot", return_value=small), contextlib.redirect_stderr(io.StringIO()):
+            small = snapshot({update.ROOT_LIST: "\n".join(domains[:8])})
+            with (
+                patch.object(update, "LOCAL_RULES", local),
+                patch.object(update, "latest_snapshot", return_value=small),
+                contextlib.redirect_stderr(io.StringIO()) as errors,
+            ):
                 self.assertEqual(update.main(["--output-dir", d]), 1)
+            self.assertIn("Rule count fell by at least 20% (10 -> 8)", errors.getvalue())
             self.assertEqual({name: (dest / name).read_text() for name in original}, original)
 
-    def test_check_rejects_changed_singbox_file(self):
+    def test_check_rejects_changed_rule_file(self):
         with tempfile.TemporaryDirectory() as d:
             dest = Path(d)
             data = snapshot({update.ROOT_LIST: "only.example"})
             output = update.build_artifacts(data, update.LOCAL_RULES.read_text())
+            self.assertEqual(set(output), {"adguard.txt", "rule.json", "sources.json", "metadata.json"})
             update.write_artifacts(dest, output)
-            (dest / "singbox.json").write_text("{}")
+            (dest / "rule.json").write_text("{}")
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(update.main(["--snapshot", str(dest / "sources.json"), "--output-dir", d, "--check"]), 1)
 
 
 class CurrentSnapshotTests(unittest.TestCase):
+    def test_claude_domains_in_both_subscriptions(self):
+        # Net.Coffee's KYC table also lists three domains absent from its JSON sample.
+        required = {
+            "anthropic.com", "claude.ai", "claude.com", "clau.de",
+            "claudemcpclient.com", "claudemcpcontent.com", "claudeusercontent.com",
+            "servd-anthropic-website.b-cdn.net", "anthropic.com.cdn.cloudflare.net",
+            "anthropic.auth0.com", "anthropic-com.ghost.io",
+            "maps.googleapis.com", "withpersona.com", "frompersona.com",
+            "sentry.io", "statsigapi.net", "browser-intake-us5-datadoghq.com",
+            "intercom.io", "intercomcdn.com", "cdn.usefathom.com",
+        }
+        source = json.loads((update.REPO_ROOT / "sources.json").read_text())
+        output = update.build_artifacts(source, update.LOCAL_RULES.read_text(encoding="utf-8"))
+        adguard = {rule[2:-1] for rule in rules(output) if rule.startswith("||")}
+        groups = json.loads(output["rule.json"])["rules"]
+        suffixes = {name for group in groups for name in group.get("domain_suffix", [])}
+        self.assertEqual(required - adguard, set())
+        self.assertEqual(required - suffixes, set())
+        self.assertEqual({name + "." for name in required} - suffixes, set())
+
     def test_current_snapshot_has_complete_domain_and_regex_coverage(self):
         source = json.loads((update.REPO_ROOT / "sources.json").read_text())
         local = update.LOCAL_RULES.read_text(encoding="utf-8")
@@ -311,7 +341,7 @@ class CurrentSnapshotTests(unittest.TestCase):
         self.assertEqual(len(generated_rules), metadata["total_rule_count"])
         domains = [rule[2:-1] for rule in generated_rules if rule.startswith("||")]
         patterns = [rule[1:-1] for rule in generated_rules if rule.startswith("/")]
-        groups = json.loads(artifacts["singbox.json"])["rules"]
+        groups = json.loads(artifacts["rule.json"])["rules"]
         self.assertEqual(groups[0], {"domain_suffix": domains})
         self.assertEqual(groups[-1], {"domain_suffix": [d + "." for d in domains]})
         self.assertEqual(len(groups), 3 if patterns else 2)

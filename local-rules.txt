@@ -1,4 +1,23 @@
-# Local additions merged into adguard.txt by scripts/update.py (see README).
+# Local additions for both adguard.txt and rule.json (see README).
 # v2fly data-file syntax; include:, @attributes and &affiliations are rejected.
 # Anthropic API endpoints on AWS: aws-external-anthropic.<region>.api.aws
 regexp:^aws-external-anthropic\.[a-z0-9-]+\.api\.aws$
+
+# Claude domains missing from category-ai-!cn: https://ip.net.coffee/claude/site.html
+# CDN, authentication and content
+anthropic.com.cdn.cloudflare.net
+anthropic.auth0.com
+anthropic-com.ghost.io
+
+# Identity verification (listed separately from the site's JSON example)
+maps.googleapis.com
+withpersona.com
+frompersona.com
+
+# Telemetry, support and analytics
+sentry.io
+statsigapi.net
+browser-intake-us5-datadoghq.com
+intercom.io
+intercomcdn.com
+cdn.usefathom.com

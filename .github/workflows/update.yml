@@ -32,7 +32,7 @@ jobs:
       - name: Verify the generated files
         run: |
           python3 scripts/update.py --snapshot sources.json --check
-          go run scripts/check_regex.go < singbox.json
+          go run scripts/check_regex.go < rule.json
           python3 -m unittest discover -s tests -k CurrentSnapshotTests
 
       - name: Commit and push changed output
@@ -40,7 +40,7 @@ jobs:
           UPDATE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          git add -- adguard.txt singbox.json sources.json metadata.json
+          git add -- adguard.txt rule.json sources.json metadata.json
           if git diff --cached --quiet; then
             echo "No changes to publish."
             exit 0

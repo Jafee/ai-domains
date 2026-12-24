@@ -15,17 +15,19 @@ https://raw.githubusercontent.com/Jafee/ai-domains/main/adguard.txt
 ### sing-box
 
 ```text
-https://raw.githubusercontent.com/Jafee/ai-domains/main/singbox.json
+https://raw.githubusercontent.com/Jafee/ai-domains/main/rule.json
 ```
 
-使用远程规则集（`type: remote`，`format: source`）订阅。`singbox.json` 只提供 `domain_suffix` 和 `domain_regex` 匹配条件，具体动作由订阅者在自己的 DNS 和路由配置中设置。不要把它当作完整配置启动。
+已有订阅需将规则集的 `url` 改为上面的新地址，标签及 DNS、路由动作可以保持不变。
+
+使用远程规则集（`type: remote`，`format: source`）订阅。`rule.json` 只提供 `domain_suffix` 和 `domain_regex` 匹配条件，具体动作由订阅者在自己的 DNS 和路由配置中设置。不要把它当作完整配置启动。
 
 两种订阅覆盖相同的逻辑规则。为支持带末尾点的完整域名，sing-box 规则集额外包含 `example.org.` 这类写法，正则也允许末尾点。这些写法不重复计入 `metadata.json`。
 
 ## 自动更新
 
 - `.github/workflows/update.yml`：每周一北京时间／新加坡时间 **08:17** 自动运行，也可在 Actions 的 **Update AI domains → Run workflow** 手动触发。
-- 先运行测试，再从上游 `master` 获取最新 commit，读取该 commit 的数据归档，生成 `adguard.txt`、`singbox.json`、`sources.json` 和 `metadata.json`。
+- 先运行测试，再从上游 `master` 获取最新 commit，读取该 commit 的数据归档，生成 `adguard.txt`、`rule.json`、`sources.json` 和 `metadata.json`。
 - 联网更新时，若规则总数比上次减少至少 20%，生成器会在写入前停止。确认上游变动合理后，可人工审核新快照并离线重建。发布前还会检查两种格式的一致性，并用 Go 编译正则。
 - 输出发生变化时，使用 GitHub 自动提供的仓库令牌提交到默认分支。无需配置个人访问令牌或额外 Secrets。
 - 下载、解析或校验失败时任务失败，GitHub 中的上一版订阅文件保持可用。
@@ -52,7 +54,9 @@ https://raw.githubusercontent.com/Jafee/ai-domains/main/singbox.json
 
 `local-rules.txt` 用来补充上游分类尚未收录、但需要屏蔽的具体主机，例如 `aws-external-anthropic.<区域>.api.aws` (Anthropic 在 AWS 上的 API 入口)。语法与上游 v2fly 数据文件相同：每行一条 `domain:`、`full:`、`regexp:`、`keyword:` 或裸域名，`#` 之后为注释；不支持 `include:`、`@属性` 和 `&分类`，出现即更新失败。
 
-本地规则按上表转换，与上游规则合并去重后写入 `adguard.txt`，数量记在头部的 `! Local additions:` 和 `metadata.json` 的 `local_rule_count`；`sources.json` 只保存上游数据。文件缺失时更新失败并保留旧版本。修改后运行 `python3 scripts/update.py --snapshot sources.json` 重新生成并一起提交，否则 CI 的 `--check` 会失败。
+本地规则与上游规则合并去重后同步写入 `adguard.txt` 和 `rule.json`。本地规则数量记在 `adguard.txt` 头部的 `! Local additions:` 和 `metadata.json` 的 `local_rule_count` 中。`sources.json` 只保存上游数据。文件缺失时更新失败并保留旧版本。修改后运行 `python3 scripts/update.py --snapshot sources.json` 重新生成并一起提交，否则 CI 的 `--check` 会失败。
+
+Claude 补充域名取自 [Net.Coffee 的域名列表](https://ip.net.coffee/claude/site.html)，包括身份核验表中的三个域名。只补充具体域名，沿用本仓库的子域名匹配规则，不引入关键词、IP 段、ASN 或 NTP 分类。Google 地图、Persona、Sentry、Intercom 等服务由多个应用共用，其他应用访问这些域名时也会命中两份订阅。
 
 ## 本地生成和验证
 
@@ -67,7 +71,7 @@ python3 scripts/update.py --snapshot sources.json
 
 # 检查生成文件是否与快照一致
 python3 scripts/update.py --snapshot sources.json --check
-go run scripts/check_regex.go < singbox.json
+go run scripts/check_regex.go < rule.json
 
 # 运行测试
 python3 -m unittest discover -s tests -v
