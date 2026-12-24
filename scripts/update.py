@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert v2fly's category-ai-!cn to an AdGuard DNS subscription.
+"""Generate AdGuard DNS and sing-box subscriptions from category-ai-!cn.
 
 Only Python's standard library is used. Upstream files are parsed as data;
 no upstream code, workflows, or shell commands are executed.
@@ -28,7 +28,7 @@ UPSTREAM = "v2fly/domain-list-community"
 ROOT_LIST = "category-ai-!cn"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LOCAL_RULES = REPO_ROOT / "local-rules.txt"
-OUTPUT_FILES = ("adguard.txt", "sources.json", "metadata.json")
+OUTPUT_FILES = ("adguard.txt", "singbox.json", "sources.json", "metadata.json")
 MAX_DOWNLOAD = 32 * 1024 * 1024
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
 LIST_NAME = re.compile(r"[a-z0-9!-]+\Z")
@@ -218,8 +218,8 @@ def domain_rule(value: str) -> str:
     return f"||{value}^"
 
 
-def regex_rule(value: str) -> str:
-    """Relax hostname-start anchors to also match domain label boundaries."""
+def adapt_regex(value: str, *, trailing_dot: bool = False) -> str:
+    """Expand start anchors for AdGuard, or adapt its end anchors for sing-box."""
     if "/" in value or "[[:" in value:
         raise UpdateError("Regex with slash or POSIX character class needs manual conversion")
     converted = []
@@ -230,7 +230,7 @@ def regex_rule(value: str) -> str:
         char = value[index]
         if char == "\\":
             pair = value[index:index + 2]
-            converted.append(r"(?:^|\.)" if pair == r"\A" and not in_class else pair)
+            converted.append(r"(?:^|\.)" if pair == r"\A" and not in_class and not trailing_dot else pair)
             index += 2
             class_position = max(0, class_position) + 1
             continue
@@ -238,8 +238,10 @@ def regex_rule(value: str) -> str:
             in_class, class_position = True, 0
         elif char == "]" and in_class and class_position > 0:
             in_class = False
-        if char == "^" and not in_class:
+        if char == "^" and not in_class and not trailing_dot:
             converted.append(r"(?:^|\.)")
+        elif char == "$" and not in_class and trailing_dot:
+            converted.append(r"\.?$")
         else:
             converted.append(char)
         if in_class and char != "[":
@@ -255,7 +257,11 @@ def regex_rule(value: str) -> str:
         re.compile(pattern)
     except re.error as error:
         raise UpdateError(f"Regex needs manual conversion: {error}") from error
-    return f"/{pattern}/"
+    return pattern
+
+
+def regex_rule(value: str) -> str:
+    return f"/{adapt_regex(value)}/"
 
 
 def entry_rule(entry: Entry) -> str:
@@ -271,6 +277,21 @@ def entry_rule(entry: Entry) -> str:
 
 def json_text(value: dict) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+
+
+def singbox_source(domain_rules: list[str], regex_rules: list[str]) -> str:
+    """A public source rule-set. Only emit the two hostname match fields."""
+    suffixes = [rule[2:-1] for rule in domain_rules]
+    patterns = [adapt_regex(rule[1:-1], trailing_dot=True) for rule in regex_rules]
+    groups = []
+    if suffixes:
+        groups.append({"domain_suffix": suffixes})
+    if patterns:
+        groups.append({"domain_regex": patterns})
+    if suffixes:
+        # The router can receive an absolute hostname even when DNS strips its final dot.
+        groups.append({"domain_suffix": [name + "." for name in suffixes]})
+    return json_text({"version": 3, "rules": groups})
 
 
 def build_artifacts(snapshot: dict, local: str = "") -> dict[str, str]:
@@ -319,7 +340,12 @@ def build_artifacts(snapshot: dict, local: str = "") -> dict[str, str]:
         "blocklist_sha256": hashlib.sha256(blocklist.encode()).hexdigest(),
         "source_sha256": {name: hashlib.sha256(files[name].encode()).hexdigest() for name in sorted(used)},
     }
-    return {"adguard.txt": blocklist, "sources.json": json_text(retained), "metadata.json": json_text(metadata)}
+    return {
+        "adguard.txt": blocklist,
+        "singbox.json": singbox_source(domain_rules, regex_rules),
+        "sources.json": json_text(retained),
+        "metadata.json": json_text(metadata),
+    }
 
 
 def write_artifacts(output: Path, artifacts: dict[str, str]) -> None:
@@ -344,6 +370,13 @@ def main(argv: list[str] | None = None) -> int:
         local = LOCAL_RULES.read_text(encoding="utf-8")
         snapshot = json.loads(args.snapshot.read_text(encoding="utf-8")) if args.snapshot else latest_snapshot()
         artifacts = build_artifacts(snapshot, local)
+        stats = json.loads(artifacts["metadata.json"])
+        previous = args.output_dir / "metadata.json"
+        if not args.snapshot and previous.exists():
+            old_count = json.loads(previous.read_text(encoding="utf-8"))["total_rule_count"]
+            new_count = stats["total_rule_count"]
+            if 5 * new_count <= 4 * old_count:
+                raise UpdateError(f"Rule count fell by at least 20% ({old_count} -> {new_count}). Review upstream changes.")
         if args.check:
             for name, text in artifacts.items():
                 path = args.output_dir / name
@@ -351,10 +384,9 @@ def main(argv: list[str] | None = None) -> int:
                     raise UpdateError(f"Generated file is out of date: {name}")
         else:
             write_artifacts(args.output_dir, artifacts)
-        stats = json.loads(artifacts["metadata.json"])
         print(f"{'Verified' if args.check else 'Generated'} {stats['total_rule_count']} rules from {stats['source_file_count']} source files.")
         return 0
-    except (UpdateError, OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
+    except (UpdateError, OSError, ValueError, TypeError, AttributeError, KeyError, RecursionError) as error:
         print(f"Update failed: {error}", file=sys.stderr)
         return 1
 

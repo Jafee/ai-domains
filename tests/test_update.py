@@ -223,11 +223,12 @@ class LocalRuleTests(unittest.TestCase):
         self.assertEqual(list(json.loads(output["sources.json"])["files"]), [update.ROOT_LIST])
 
     def test_aws_rule_matches_one_region_label_and_subdomains(self):
-        for host in ["aws-external-anthropic.us-east-1.api.aws", "a.aws-external-anthropic.eu-west-2.api.aws"]:
-            self.assertTrue(matches(AWS_RULE, host), host)
-        for host in ["aws-external-anthropic.api.aws", "aws-external-anthropic.us-east-1.api.aws.evil.org",
-                     "xaws-external-anthropic.us-east-1.api.aws", "aws-external-anthropic.a.b.api.aws"]:
-            self.assertFalse(matches(AWS_RULE, host), host)
+        sample = AWS_RULE.replace("aws-external-anthropic", "service").replace(r"\.api\.aws", r"\.api\.example")
+        for host in ["service.us-east-1.api.example", "a.service.eu-west-2.api.example"]:
+            self.assertTrue(matches(sample, host), host)
+        for host in ["service.api.example", "service.us-east-1.api.example.evil.org",
+                     "xservice.us-east-1.api.example", "service.a.b.api.example"]:
+            self.assertFalse(matches(sample, host), host)
 
     def test_local_include_and_annotations_are_rejected(self):
         files = {update.ROOT_LIST: "example.com\n", "anthropic": "claude.ai\n"}
@@ -239,17 +240,60 @@ class LocalRuleTests(unittest.TestCase):
         source = snapshot({update.ROOT_LIST: "example.com\n"})
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             output = Path(directory)
-            for name in update.OUTPUT_FILES:
-                (output / name).write_text("previous version")
+            previous = update.build_artifacts(snapshot({update.ROOT_LIST: "previous.example"}))
+            update.write_artifacts(output, previous)
             (output / "good.json").write_text(json.dumps(source))
             local = output / "local-rules.txt"
             with patch.object(update, "LOCAL_RULES", local), patch.object(update, "latest_snapshot", return_value=source):
                 for arguments in [["--snapshot", str(output / "good.json")], []]:
                     self.assertEqual(update.main([*arguments, "--output-dir", directory]), 1)
                     for name in update.OUTPUT_FILES:
-                        self.assertEqual((output / name).read_text(), "previous version")
+                        self.assertEqual((output / name).read_text(), previous[name])
                 local.write_text("")
                 self.assertEqual(update.main(["--output-dir", directory]), 0)
+
+
+class SingBoxTests(unittest.TestCase):
+    def test_only_public_matching_fields_and_no_duplicates(self):
+        data = snapshot({update.ROOT_LIST: "full:Api.Example.org\napi.example.org\nkeyword:box.key\n"})
+        out = update.build_artifacts(data, "local.example\n")
+        self.assertEqual(json.loads(out["singbox.json"]), {
+            "version": 3,
+            "rules": [{"domain_suffix": ["api.example.org", "local.example"]},
+                      {"domain_regex": [r"box\.key"]},
+                      {"domain_suffix": ["api.example.org.", "local.example."]}],
+        })
+
+    def test_alternation_escaped_dollars_and_label_boundaries(self):
+        raw = r"^first\.example$|^second[0-9]+\.example$|^price\$$|^[a$]foo$"
+        out = update.build_artifacts(snapshot({update.ROOT_LIST: "regexp:" + raw}))
+        ruleset = json.loads(out["singbox.json"])["rules"]
+        self.assertEqual(len(ruleset), 1)
+        pattern, = ruleset[0]["domain_regex"]
+        for host in ("first.example", "s.first.example.", "second2.example.", "price$.", "afoo."):
+            self.assertRegex(host, pattern)
+        for host in ("xfirst.example", "first.example.evil", "second.example", "first.example.."):
+            self.assertNotRegex(host, pattern)
+
+    def test_network_refresh_rejects_abnormal_drop_before_writing(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d)
+            original = update.build_artifacts(snapshot({update.ROOT_LIST: "\n".join(f"x{i}.example" for i in range(10))}))
+            update.write_artifacts(dest, original)
+            small = snapshot({update.ROOT_LIST: "only.example"})
+            with patch.object(update, "latest_snapshot", return_value=small), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(update.main(["--output-dir", d]), 1)
+            self.assertEqual({name: (dest / name).read_text() for name in original}, original)
+
+    def test_check_rejects_changed_singbox_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d)
+            data = snapshot({update.ROOT_LIST: "only.example"})
+            output = update.build_artifacts(data, update.LOCAL_RULES.read_text())
+            update.write_artifacts(dest, output)
+            (dest / "singbox.json").write_text("{}")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(update.main(["--snapshot", str(dest / "sources.json"), "--output-dir", d, "--check"]), 1)
 
 
 class CurrentSnapshotTests(unittest.TestCase):
@@ -265,16 +309,22 @@ class CurrentSnapshotTests(unittest.TestCase):
         self.assertEqual(set(generated_rules), expected)
         self.assertEqual(len(generated_rules), len(set(generated_rules)))
         self.assertEqual(len(generated_rules), metadata["total_rule_count"])
-        for entry in entries:
-            if entry.kind in {"domain", "full"}:
-                for host in [entry.value.lower(), "a." + entry.value.lower(), "a.b." + entry.value.lower()]:
-                    self.assertTrue(any(matches(rule, host) for rule in generated_rules), host)
-        # Avoid assumptions about which providers upstream will add or remove.
-        for rule in generated_rules:
-            if rule.startswith("||"):
-                domain = rule[2:-1]
-                for near_miss in ["not" + domain, domain + ".example.invalid"]:
-                    self.assertFalse(matches(rule, near_miss), near_miss)
+        domains = [rule[2:-1] for rule in generated_rules if rule.startswith("||")]
+        patterns = [rule[1:-1] for rule in generated_rules if rule.startswith("/")]
+        groups = json.loads(artifacts["singbox.json"])["rules"]
+        self.assertEqual(groups[0], {"domain_suffix": domains})
+        self.assertEqual(groups[-1], {"domain_suffix": [d + "." for d in domains]})
+        self.assertEqual(len(groups), 3 if patterns else 2)
+        if patterns:
+            self.assertEqual([s.replace(r"\.?$", "$") for s in groups[1]["domain_regex"]], patterns)
+        # Exercise hostname boundaries using the reserved .example namespace.
+        for domain in domains:
+            h = domain + ".example"
+            rule = update.domain_rule(h)
+            for host in (h, "a." + h, "a.b." + h):
+                self.assertTrue(matches(rule, host), host)
+            for near_miss in ("not" + h, h + ".example.invalid"):
+                self.assertFalse(matches(rule, near_miss), near_miss)
 
 
 if __name__ == "__main__":
