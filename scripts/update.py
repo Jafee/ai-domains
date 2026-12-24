@@ -28,7 +28,7 @@ UPSTREAM = "v2fly/domain-list-community"
 ROOT_LIST = "category-ai-!cn"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LOCAL_RULES = REPO_ROOT / "local-rules.txt"
-OUTPUT_FILES = ("adguard.txt", "singbox.json", "sources.json", "metadata.json")
+OUTPUT_FILES = ("adguard.txt", "rule.json", "sources.json", "metadata.json")
 MAX_DOWNLOAD = 32 * 1024 * 1024
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
 LIST_NAME = re.compile(r"[a-z0-9!-]+\Z")
@@ -342,7 +342,7 @@ def build_artifacts(snapshot: dict, local: str = "") -> dict[str, str]:
     }
     return {
         "adguard.txt": blocklist,
-        "singbox.json": singbox_source(domain_rules, regex_rules),
+        "rule.json": singbox_source(domain_rules, regex_rules),
         "sources.json": json_text(retained),
         "metadata.json": json_text(metadata),
     }

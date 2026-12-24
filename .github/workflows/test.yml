@@ -7,7 +7,7 @@ name: Test generator
       - 'tests/**'
       - '.github/workflows/**'
       - 'adguard.txt'
-      - 'singbox.json'
+      - 'rule.json'
       - 'sources.json'
       - 'metadata.json'
       - 'local-rules.txt'
@@ -17,7 +17,7 @@ name: Test generator
       - 'tests/**'
       - '.github/workflows/**'
       - 'adguard.txt'
-      - 'singbox.json'
+      - 'rule.json'
       - 'sources.json'
       - 'metadata.json'
       - 'local-rules.txt'
@@ -35,4 +35,4 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/update.py --snapshot sources.json --check
-      - run: go run scripts/check_regex.go < singbox.json
+      - run: go run scripts/check_regex.go < rule.json
