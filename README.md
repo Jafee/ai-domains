@@ -1,10 +1,10 @@
 # ai-domains
 
-将 [v2fly/domain-list-community 的 category-ai-!cn](https://github.com/v2fly/domain-list-community/blob/master/data/category-ai-!cn) 转成 AdGuard Home 的 DNS 屏蔽订阅，每周自动更新。
+将 [v2fly/domain-list-community 的 category-ai-!cn](https://github.com/v2fly/domain-list-community/blob/master/data/category-ai-!cn) 转成 AdGuard Home 和 sing-box 两种订阅，每周从同一份数据生成并更新。
 
 ## 订阅地址
 
-公开 GitHub 仓库：[Jafee/ai-domains](https://github.com/Jafee/ai-domains)。订阅地址为：
+### AdGuard Home
 
 ```text
 https://raw.githubusercontent.com/Jafee/ai-domains/main/adguard.txt
@@ -12,10 +12,21 @@ https://raw.githubusercontent.com/Jafee/ai-domains/main/adguard.txt
 
 在 AdGuard Home 的「过滤器 → DNS 黑名单 → 添加黑名单 → 添加自定义列表」中填写该地址。订阅者只需要 `adguard.txt` 的 Raw 地址。
 
+### sing-box
+
+```text
+https://raw.githubusercontent.com/Jafee/ai-domains/main/singbox.json
+```
+
+使用远程规则集（`type: remote`，`format: source`）订阅。`singbox.json` 只提供 `domain_suffix` 和 `domain_regex` 匹配条件，具体动作由订阅者在自己的 DNS 和路由配置中设置。不要把它当作完整配置启动。
+
+两种订阅覆盖相同的逻辑规则。为支持带末尾点的完整域名，sing-box 规则集额外包含 `example.org.` 这类写法，正则也允许末尾点。这些写法不重复计入 `metadata.json`。
+
 ## 自动更新
 
 - `.github/workflows/update.yml`：每周一北京时间／新加坡时间 **08:17** 自动运行，也可在 Actions 的 **Update AI domains → Run workflow** 手动触发。
-- 先运行测试，再从上游 `master` 获取最新 commit，读取该 commit 的数据归档，生成 `adguard.txt`、`sources.json` 和 `metadata.json`。
+- 先运行测试，再从上游 `master` 获取最新 commit，读取该 commit 的数据归档，生成 `adguard.txt`、`singbox.json`、`sources.json` 和 `metadata.json`。
+- 联网更新时，若规则总数比上次减少至少 20%，生成器会在写入前停止。确认上游变动合理后，可人工审核新快照并离线重建。发布前还会检查两种格式的一致性，并用 Go 编译正则。
 - 输出发生变化时，使用 GitHub 自动提供的仓库令牌提交到默认分支。无需配置个人访问令牌或额外 Secrets。
 - 下载、解析或校验失败时任务失败，GitHub 中的上一版订阅文件保持可用。
 
@@ -45,7 +56,7 @@ https://raw.githubusercontent.com/Jafee/ai-domains/main/adguard.txt
 
 ## 本地生成和验证
 
-仅使用 Python 3.10+ 标准库，无需安装第三方包。
+生成器使用 Python 3.10+ 标准库。额外的正则校验使用 Go 标准库。
 
 ```sh
 # 拉取最新上游并生成订阅
@@ -56,6 +67,7 @@ python3 scripts/update.py --snapshot sources.json
 
 # 检查生成文件是否与快照一致
 python3 scripts/update.py --snapshot sources.json --check
+go run scripts/check_regex.go < singbox.json
 
 # 运行测试
 python3 -m unittest discover -s tests -v
